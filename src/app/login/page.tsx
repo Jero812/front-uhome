@@ -16,6 +16,7 @@ import {
   getRememberedEmail,
   getRememberMe,
 } from "../../services/session";
+import { getHomeForRole } from "../../lib/roleRoutes";
 import { notify } from "../../stores/useNotificationStore";
 import { useSessionStore } from "../../stores/useSessionStore";
 
@@ -23,6 +24,8 @@ import styles from "./login.module.css";
 
 export default function LoginPage() {
   const router = useRouter();
+  const status = useSessionStore((state) => state.status);
+  const role = useSessionStore((state) => state.role);
   const login = useSessionStore((state) => state.login);
 
   const [email, setEmail] = useState("");
@@ -47,6 +50,13 @@ export default function LoginPage() {
     }
   }, []);
 
+  // También cubre a quien abre /login con una sesión ya iniciada.
+  useEffect(() => {
+    if (status === "authenticated") {
+      router.replace(getHomeForRole(role));
+    }
+  }, [router, status, role]);
+
   async function handleSubmit(
     event: FormEvent<HTMLFormElement>,
   ) {
@@ -65,7 +75,6 @@ export default function LoginPage() {
       );
 
       notify.success(`Hola, ${user.fullName}.`);
-      router.push("/properties");
     } catch (err) {
       setError(
         err instanceof Error

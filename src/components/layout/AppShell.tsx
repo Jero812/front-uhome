@@ -1,8 +1,6 @@
 import type { ReactNode } from "react";
 
-import { appNavLinks } from "@/content/navigation";
-import { Navbar } from "@/components/ui/Navbar";
-import { UserMenu } from "@/components/ui/UserMenu";
+import { AppNavbar } from "./AppNavbar";
 
 import styles from "./AppShell.module.css";
 
@@ -26,11 +24,7 @@ export function AppShell({
 }: AppShellProps) {
   return (
     <div className={styles.shell}>
-      <Navbar
-        links={appNavLinks}
-        account={<UserMenu />}
-        activeHref={activeHref}
-      />
+      <AppNavbar activeHref={activeHref} />
 
       <main className={styles.main}>
         <header className={styles.header}>
