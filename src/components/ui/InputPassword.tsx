@@ -60,9 +60,9 @@ export function InputPassword({
           type="button"
           className={styles.toggle}
           onClick={() => setVisible((current) => !current)}
-          aria-label={visible ? "Hide password" : "Show password"}
+          aria-label={visible ? "Ocultar contraseña" : "Mostrar contraseña"}
         >
-          {visible ? "Hide" : "Show"}
+          {visible ? "Ocultar" : "Mostrar"}
         </button>
       </div>
 

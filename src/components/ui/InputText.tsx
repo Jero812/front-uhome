@@ -5,11 +5,13 @@ export interface InputTextProps
   extends Omit<InputHTMLAttributes<HTMLInputElement>, "type"> {
   label?: string;
   error?: string;
+  showEmailIcon?: boolean;
 }
 
 export function InputText({
   label,
   error,
+  showEmailIcon = false,
   id,
   className,
   ...props
@@ -29,19 +31,21 @@ export function InputText({
           error ? styles.hasError : ""
         }`}
       >
-        <svg
-          viewBox="0 0 24 24"
-          width="18"
-          height="18"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.8"
-          aria-hidden="true"
-          className={styles.icon}
-        >
-          <rect x="3" y="5" width="18" height="14" rx="2" />
-          <path d="m4 7 8 6 8-6" />
-        </svg>
+        {showEmailIcon ? (
+          <svg
+            viewBox="0 0 24 24"
+            width="18"
+            height="18"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            aria-hidden="true"
+            className={styles.icon}
+          >
+            <rect x="3" y="5" width="18" height="14" rx="2" />
+            <path d="m4 7 8 6 8-6" />
+          </svg>
+        ) : null}
 
         <input
           {...props}

@@ -24,7 +24,7 @@ export default function ForgotPasswordPage() {
     setMessage("");
 
     if (!email.trim()) {
-      setError("Please enter your email address.");
+      setError("Por favor ingresa tu correo electrónico.");
       return;
     }
 
@@ -38,7 +38,7 @@ export default function ForgotPasswordPage() {
       setError(
         err instanceof Error
           ? err.message
-          : "It was not possible to send the recovery email.",
+          : "No fue posible enviar el correo de recuperación.",
       );
     } finally {
       setLoading(false);
@@ -56,18 +56,18 @@ export default function ForgotPasswordPage() {
           />
 
           <p className={styles.tagline}>
-            Find your place, fit your lifestyle
+            Encuentra tu lugar, vive a tu manera
           </p>
         </div>
 
         <div className={styles.divider} />
 
         <div className={styles.heading}>
-          <h1>Forgot your password?</h1>
+          <h1>¿Olvidaste tu contraseña?</h1>
 
           <p>
-            Enter the email associated with your UHome account
-            and we&apos;ll send you a reset link.
+            Ingresa el correo asociado a tu cuenta de UHome y te
+            enviaremos un enlace para restablecer tu contraseña.
           </p>
         </div>
 
@@ -77,7 +77,8 @@ export default function ForgotPasswordPage() {
         >
           <InputText
             name="email"
-            placeholder="Email Address"
+            placeholder="Correo electrónico"
+            showEmailIcon
             value={email}
             onChange={(event) =>
               setEmail(event.target.value)
@@ -108,7 +109,7 @@ export default function ForgotPasswordPage() {
             loading={loading}
             fullWidth
           >
-            Send reset link
+            Enviar enlace de recuperación
           </Button>
         </form>
 
@@ -118,7 +119,7 @@ export default function ForgotPasswordPage() {
           href="/login"
           className={styles.back}
         >
-          ← Back to Log in
+          ← Volver a iniciar sesión
         </Link>
       </section>
     </main>

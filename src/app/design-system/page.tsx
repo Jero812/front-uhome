@@ -137,20 +137,28 @@ export default function DesignSystemPage() {
         <h2>InputText</h2>
         <div style={gridStyle}>
           <InputText
+            id="ds-text-plain"
+            label="Texto sin ícono"
+            placeholder="Ej. Universidad Icesi"
+          />
+          <InputText
             id="ds-text-normal"
-            label="Normal"
+            label="Correo normal"
             placeholder="tu.correo@uhome.com"
+            showEmailIcon
           />
           <InputText
             id="ds-text-error"
-            label="Con error"
+            label="Correo con error"
             defaultValue="correo-invalido"
             error="Escribe un correo válido."
+            showEmailIcon
           />
           <InputText
             id="ds-text-disabled"
-            label="Deshabilitado"
+            label="Correo deshabilitado"
             defaultValue="ana.torres@uhome.com"
+            showEmailIcon
             disabled
           />
         </div>

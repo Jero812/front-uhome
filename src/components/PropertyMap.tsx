@@ -1,7 +1,6 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
 import { MapContainer, Marker, Popup, TileLayer } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
@@ -25,22 +24,12 @@ export default function PropertyMap({
   longitude,
   name,
 }: PropertyMapProps) {
-  const [ready, setReady] = useState(false);
-
-  useEffect(() => {
-    setReady(true);
-  }, []);
-
   if (latitude == null || longitude == null) {
     return (
       <div className="flex h-72 items-center justify-center rounded-2xl bg-gray-100 p-6 text-center text-gray-500">
         Esta propiedad todavía no tiene coordenadas registradas.
       </div>
     );
-  }
-
-  if (!ready) {
-    return <div className="h-72 animate-pulse rounded-2xl bg-gray-100" />;
   }
 
   return (

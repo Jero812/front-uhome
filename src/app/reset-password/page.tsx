@@ -2,11 +2,11 @@
 
 import {
   FormEvent,
-  useEffect,
+  Suspense,
   useState,
 } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 
 import { Button } from "../../components/ui/Button";
 import { InputPassword } from "../../components/ui/InputPassword";
@@ -14,10 +14,11 @@ import { resetPassword } from "../../services/auth";
 
 import styles from "./reset-password.module.css";
 
-export default function ResetPasswordPage() {
+function ResetPasswordForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const token = searchParams.get("token") ?? "";
 
-  const [token, setToken] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] =
     useState("");
@@ -25,14 +26,6 @@ export default function ResetPasswordPage() {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    const params = new URLSearchParams(
-      window.location.search,
-    );
-
-    setToken(params.get("token") ?? "");
-  }, []);
 
   async function handleSubmit(
     event: FormEvent<HTMLFormElement>,
@@ -44,20 +37,20 @@ export default function ResetPasswordPage() {
 
     if (!token) {
       setError(
-        "This password reset link is invalid.",
+        "Este enlace de recuperación no es válido.",
       );
       return;
     }
 
     if (password.length < 6) {
       setError(
-        "Password must contain at least 6 characters.",
+        "La contraseña debe tener al menos 6 caracteres.",
       );
       return;
     }
 
     if (password !== confirmPassword) {
-      setError("Passwords do not match.");
+      setError("Las contraseñas no coinciden.");
       return;
     }
 
@@ -78,13 +71,69 @@ export default function ResetPasswordPage() {
       setError(
         err instanceof Error
           ? err.message
-          : "It was not possible to reset your password.",
+          : "No fue posible restablecer tu contraseña.",
       );
     } finally {
       setLoading(false);
     }
   }
 
+  return (
+    <form
+      className={styles.form}
+      onSubmit={handleSubmit}
+    >
+      <InputPassword
+        name="password"
+        placeholder="Nueva contraseña"
+        value={password}
+        onChange={(event) =>
+          setPassword(event.target.value)
+        }
+        autoComplete="new-password"
+        required
+      />
+
+      <InputPassword
+        name="confirmPassword"
+        placeholder="Confirmar nueva contraseña"
+        value={confirmPassword}
+        onChange={(event) =>
+          setConfirmPassword(event.target.value)
+        }
+        autoComplete="new-password"
+        required
+      />
+
+      {error ? (
+        <p className={styles.error} role="alert">
+          {error}
+        </p>
+      ) : null}
+
+      {message ? (
+        <p
+          className={styles.success}
+          role="status"
+        >
+          {message}
+        </p>
+      ) : null}
+
+      <Button
+        type="submit"
+        variant="primary"
+        size="md"
+        loading={loading}
+        fullWidth
+      >
+        Restablecer contraseña
+      </Button>
+    </form>
+  );
+}
+
+export default function ResetPasswordPage() {
   return (
     <main className={styles.page}>
       <section className={styles.card}>
@@ -96,71 +145,23 @@ export default function ResetPasswordPage() {
           />
 
           <p className={styles.tagline}>
-            Find your place, fit your lifestyle
+            Encuentra tu lugar, vive a tu manera
           </p>
         </div>
 
         <div className={styles.divider} />
 
         <div className={styles.heading}>
-          <h1>Create a new password</h1>
+          <h1>Crea una nueva contraseña</h1>
 
           <p>
-            Choose a new password for your UHome account.
+            Elige una nueva contraseña para tu cuenta de UHome.
           </p>
         </div>
 
-        <form
-          className={styles.form}
-          onSubmit={handleSubmit}
-        >
-          <InputPassword
-            name="password"
-            placeholder="New password"
-            value={password}
-            onChange={(event) =>
-              setPassword(event.target.value)
-            }
-            autoComplete="new-password"
-            required
-          />
-
-          <InputPassword
-            name="confirmPassword"
-            placeholder="Confirm new password"
-            value={confirmPassword}
-            onChange={(event) =>
-              setConfirmPassword(event.target.value)
-            }
-            autoComplete="new-password"
-            required
-          />
-
-          {error ? (
-            <p className={styles.error} role="alert">
-              {error}
-            </p>
-          ) : null}
-
-          {message ? (
-            <p
-              className={styles.success}
-              role="status"
-            >
-              {message}
-            </p>
-          ) : null}
-
-          <Button
-            type="submit"
-            variant="primary"
-            size="md"
-            loading={loading}
-            fullWidth
-          >
-            Reset password
-          </Button>
-        </form>
+        <Suspense fallback={<p>Cargando...</p>}>
+          <ResetPasswordForm />
+        </Suspense>
 
         <div className={styles.divider} />
 
@@ -168,7 +169,7 @@ export default function ResetPasswordPage() {
           href="/login"
           className={styles.back}
         >
-          ← Back to Log in
+          ← Volver a iniciar sesión
         </Link>
       </section>
     </main>

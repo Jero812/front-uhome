@@ -29,7 +29,7 @@ export default function RegisterPage() {
     setError("");
 
     if (!email || !password || !fullName || !username) {
-      setError("Please complete all fields.");
+      setError("Por favor completa todos los campos.");
       return;
     }
 
@@ -49,7 +49,7 @@ export default function RegisterPage() {
       setError(
         err instanceof Error
           ? err.message
-          : "It was not possible to create your account.",
+          : "No fue posible crear tu cuenta.",
       );
     } finally {
       setLoading(false);
@@ -67,7 +67,7 @@ export default function RegisterPage() {
           />
 
           <p className={styles.tagline}>
-            Find your place, fit your lifestyle
+            Encuentra tu lugar, vive a tu manera
           </p>
         </div>
 
@@ -76,7 +76,8 @@ export default function RegisterPage() {
         <form className={styles.form} onSubmit={handleSubmit}>
           <InputText
             name="email"
-            placeholder="Email Address"
+            placeholder="Correo electrónico"
+            showEmailIcon
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             autoComplete="email"
@@ -85,7 +86,7 @@ export default function RegisterPage() {
 
           <InputPassword
             name="password"
-            placeholder="Password"
+            placeholder="Contraseña"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
             autoComplete="new-password"
@@ -94,7 +95,7 @@ export default function RegisterPage() {
 
           <InputText
             name="fullName"
-            placeholder="Full name"
+            placeholder="Nombre completo"
             value={fullName}
             onChange={(event) => setFullName(event.target.value)}
             autoComplete="name"
@@ -103,7 +104,7 @@ export default function RegisterPage() {
 
           <InputText
             name="username"
-            placeholder="User name"
+            placeholder="Nombre de usuario"
             value={username}
             onChange={(event) => setUsername(event.target.value)}
             autoComplete="username"
@@ -123,16 +124,16 @@ export default function RegisterPage() {
             loading={loading}
             fullWidth
           >
-            Sign up
+            Crear cuenta
           </Button>
         </form>
 
         <div className={styles.divider} />
 
         <p className={styles.login}>
-          Already have an account?{" "}
+          ¿Ya tienes una cuenta?{" "}
           <Link href="/login">
-            Log in
+            Iniciar sesión
           </Link>
         </p>
       </section>

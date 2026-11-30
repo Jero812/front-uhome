@@ -4,6 +4,7 @@ import {
   FormEvent,
   useEffect,
   useState,
+  useSyncExternalStore,
 } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -22,33 +23,37 @@ import { useSessionStore } from "../../stores/useSessionStore";
 
 import styles from "./login.module.css";
 
+function subscribeNoop() {
+  return () => {};
+}
+
 export default function LoginPage() {
   const router = useRouter();
   const status = useSessionStore((state) => state.status);
   const role = useSessionStore((state) => state.role);
   const login = useSessionStore((state) => state.login);
 
-  const [email, setEmail] = useState("");
+  const remembered = useSyncExternalStore(
+    subscribeNoop,
+    getRememberMe,
+    () => false,
+  );
+  const rememberedEmail = useSyncExternalStore(
+    subscribeNoop,
+    getRememberedEmail,
+    () => "",
+  );
+
+  const [emailDraft, setEmailDraft] = useState<string | null>(null);
   const [password, setPassword] = useState("");
-  const [rememberMe, setRememberMe] =
-    useState(false);
+  const [rememberDraft, setRememberDraft] = useState<boolean | null>(null);
+
+  const email = emailDraft ?? (remembered ? rememberedEmail : "");
+  const rememberMe = rememberDraft ?? remembered;
 
   const [error, setError] = useState("");
   const [loading, setLoading] =
     useState(false);
-
-  useEffect(() => {
-    const rememberedEmail =
-      getRememberedEmail();
-
-    const remembered =
-      getRememberMe();
-
-    if (remembered) {
-      setEmail(rememberedEmail);
-      setRememberMe(true);
-    }
-  }, []);
 
   // También cubre a quien abre /login con una sesión ya iniciada.
   useEffect(() => {
@@ -97,7 +102,7 @@ export default function LoginPage() {
           />
 
           <p className={styles.tagline}>
-            Find your place, fit your lifestyle
+            Encuentra tu lugar, vive a tu manera
           </p>
         </div>
 
@@ -109,10 +114,11 @@ export default function LoginPage() {
         >
           <InputText
             name="email"
-            placeholder="Email Address"
+            placeholder="Correo electrónico"
+            showEmailIcon
             value={email}
             onChange={(event) =>
-              setEmail(event.target.value)
+              setEmailDraft(event.target.value)
             }
             autoComplete="email"
             required
@@ -120,7 +126,7 @@ export default function LoginPage() {
 
           <InputPassword
             name="password"
-            placeholder="Password"
+            placeholder="Contraseña"
             value={password}
             onChange={(event) =>
               setPassword(event.target.value)
@@ -134,13 +140,13 @@ export default function LoginPage() {
               type="checkbox"
               checked={rememberMe}
               onChange={(event) =>
-                setRememberMe(
+                setRememberDraft(
                   event.target.checked,
                 )
               }
             />
 
-            <span>Remember me</span>
+            <span>Recordarme</span>
           </label>
 
           {error ? (
@@ -159,23 +165,23 @@ export default function LoginPage() {
             loading={loading}
             fullWidth
           >
-            Log in
+            Iniciar sesión
           </Button>
 
           <Link
             href="/forgot-password"
             className={styles.forgot}
           >
-            Forgot password?
+            ¿Olvidaste tu contraseña?
           </Link>
         </form>
 
         <div className={styles.divider} />
 
         <p className={styles.signup}>
-          New here?{" "}
+          ¿Eres nuevo aquí?{" "}
           <Link href="/register">
-            Sign up
+            Crear cuenta
           </Link>
         </p>
       </section>

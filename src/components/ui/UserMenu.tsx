@@ -49,7 +49,7 @@ export function UserMenu() {
         className={styles.logout}
         disabled={loading}
       >
-        {loading ? "Logging out..." : "Log out"}
+        {loading ? "Cerrando sesión..." : "Cerrar sesión"}
       </button>
     </div>
   );

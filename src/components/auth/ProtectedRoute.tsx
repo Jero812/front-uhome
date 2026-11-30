@@ -52,7 +52,7 @@ export function ProtectedRoute({
           fontFamily: "var(--font-sans)",
         }}
       >
-        Loading...
+        Cargando...
       </div>
     );
   }
