@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+
+import { SessionInitializer } from "@/components/auth/SessionInitializer";
+import { Notifications } from "@/components/ui/Notifications";
+
 import "./globals.css";
 import "../styles/tokens.css";
 
@@ -24,7 +28,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <SessionInitializer />
+        {children}
+        <Notifications />
+      </body>
     </html>
   );
 }

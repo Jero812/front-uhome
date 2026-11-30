@@ -12,17 +12,18 @@ import { InputText } from "../../components/ui/InputText";
 import { InputPassword } from "../../components/ui/InputPassword";
 import { Button } from "../../components/ui/Button";
 
-import { login } from "../../services/auth";
 import {
   getRememberedEmail,
   getRememberMe,
-  saveSession,
 } from "../../services/session";
+import { notify } from "../../stores/useNotificationStore";
+import { useSessionStore } from "../../stores/useSessionStore";
 
 import styles from "./login.module.css";
 
 export default function LoginPage() {
   const router = useRouter();
+  const login = useSessionStore((state) => state.login);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -55,17 +56,15 @@ export default function LoginPage() {
     setLoading(true);
 
     try {
-      const response = await login({
-        email,
-        password,
-      });
-
-      saveSession(
-        response.access_token,
-        response.user,
+      const user = await login(
+        {
+          email,
+          password,
+        },
         rememberMe,
       );
 
+      notify.success(`Hola, ${user.fullName}.`);
       router.push("/properties");
     } catch (err) {
       setError(

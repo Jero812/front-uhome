@@ -8,6 +8,7 @@ import { InputText } from "../../components/ui/InputText";
 import { InputPassword } from "../../components/ui/InputPassword";
 import { Button } from "../../components/ui/Button";
 import { register } from "../../services/auth";
+import { notify } from "../../stores/useNotificationStore";
 
 import styles from "./register.module.css";
 
@@ -42,6 +43,7 @@ export default function RegisterPage() {
         username,
       });
 
+      notify.success("Tu cuenta fue creada. Ya puedes iniciar sesión.");
       router.push("/login");
     } catch (err) {
       setError(

@@ -15,6 +15,45 @@ function isBrowser() {
   return typeof window !== "undefined";
 }
 
+type SessionListener = () => void;
+
+const listeners = new Set<SessionListener>();
+
+function emitSessionChange() {
+  listeners.forEach((listener) => listener());
+}
+
+/**
+ * Avisa cuando la sesión guardada cambia: login, logout, un 401 de la API
+ * o un cambio hecho en otra pestaña.
+ */
+export function onSessionChange(listener: SessionListener): () => void {
+  function handleStorage(event: StorageEvent) {
+    // key es null cuando se vacía todo el almacenamiento.
+    if (
+      event.key === null ||
+      event.key === TOKEN_KEY ||
+      event.key === USER_KEY
+    ) {
+      listener();
+    }
+  }
+
+  listeners.add(listener);
+
+  if (isBrowser()) {
+    window.addEventListener("storage", handleStorage);
+  }
+
+  return () => {
+    listeners.delete(listener);
+
+    if (isBrowser()) {
+      window.removeEventListener("storage", handleStorage);
+    }
+  };
+}
+
 export function saveSession(
   token: string,
   user: AuthUser,
@@ -35,6 +74,8 @@ export function saveSession(
     localStorage.removeItem(REMEMBER_KEY);
     localStorage.removeItem(REMEMBERED_EMAIL_KEY);
   }
+
+  emitSessionChange();
 }
 
 export function getToken(): string | null {
@@ -102,6 +143,8 @@ export function clearSession() {
    */
   localStorage.removeItem(TOKEN_KEY);
   localStorage.removeItem(USER_KEY);
+
+  emitSessionChange();
 }
 
 export function clearRememberedUser() {
@@ -112,5 +155,5 @@ export function clearRememberedUser() {
 }
 
 export function isAuthenticated(): boolean {
-  return Boolean(getToken());
+  return getSession() !== null;
 }

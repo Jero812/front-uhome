@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 
-import { isAuthenticated } from "../../services/session";
+import { useSessionStore } from "@/stores/useSessionStore";
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
@@ -13,18 +13,15 @@ export function ProtectedRoute({
   children,
 }: ProtectedRouteProps) {
   const router = useRouter();
-  const [checking, setChecking] = useState(true);
+  const status = useSessionStore((state) => state.status);
 
   useEffect(() => {
-    if (!isAuthenticated()) {
+    if (status === "anonymous") {
       router.replace("/login");
-      return;
     }
+  }, [router, status]);
 
-    setChecking(false);
-  }, [router]);
-
-  if (checking) {
+  if (status !== "authenticated") {
     return (
       <div
         style={{
