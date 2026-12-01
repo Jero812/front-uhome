@@ -11,8 +11,10 @@ export const FAVORITES_ROLES: readonly RoleName[] = ["student", "admin"];
 
 /** Enlaces del navbar en las pantallas autenticadas. */
 export const appNavLinks: AppNavLink[] = [
-  { label: "Home", href: "/" },
-  { label: "Search", href: "/properties" },
-  { label: "Favorites", href: "/favorites", roles: FAVORITES_ROLES },
-  { label: "Perfil", href: "/profile" },
+  { label: "Inicio", href: "/" },
+  { label: "Buscar", href: "/properties" },
+  { label: "Favoritos", href: "/favorites", roles: ["student"] },
+  { label: "Perfil", href: "/profile", roles: ["student"] },
+  { label: "Mis propiedades", href: "/landlord", roles: ["landlord"] },
+  { label: "Administración", href: "/admin", roles: ["admin"] },
 ];

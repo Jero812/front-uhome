@@ -1,0 +1,239 @@
+.page {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: var(--color-page);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+.panel {
+  width: min(1247px, calc(100% - var(--space-8)));
+  margin: var(--space-8) auto var(--space-12);
+  border-radius: var(--radius-panel);
+  background: var(--color-cream);
+  box-shadow: var(--shadow-panel);
+  overflow: hidden;
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: var(--space-4) var(--space-8) var(--space-12);
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.title {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: clamp(2rem, 3.5vw, 2.5rem);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+}
+
+.divider {
+  height: 1px;
+  background: rgba(21, 24, 31, 0.25);
+}
+
+.summaryGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.summaryCard {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 150px;
+  padding: 20px 30px 24px;
+  border-radius: var(--radius-card);
+  color: var(--color-white);
+}
+
+.summaryStudent {
+  background: var(--color-blue);
+}
+
+.summaryLandlord {
+  background: var(--color-green);
+}
+
+.summaryAdmin {
+  background: var(--color-orange);
+}
+
+.summaryValue {
+  margin: 0;
+  font-size: var(--text-5xl);
+  font-weight: 600;
+  letter-spacing: -0.05em;
+  line-height: 1.1;
+}
+
+.summaryLabel {
+  margin: 0;
+  font-size: var(--text-2xl);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+}
+
+.rolesSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.rolesHeader {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.rolesHeadingRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.sectionTitle {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: var(--text-3xl);
+  font-weight: 400;
+  letter-spacing: -0.04em;
+}
+
+.readOnlyTag {
+  margin: 0;
+  color: var(--color-wine);
+  font-size: var(--text-md);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+
+.rolesGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.roleCard {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-card);
+  overflow: hidden;
+}
+
+.roleCardStudent {
+  background: var(--color-blue);
+}
+
+.roleCardLandlord {
+  background: var(--color-green);
+}
+
+.roleCardAdmin {
+  background: var(--color-orange);
+}
+
+.roleCardDefault {
+  background: var(--color-wine);
+}
+
+.roleCardTitle {
+  margin: 0;
+  padding: 20px 30px;
+  color: var(--color-white);
+  font-size: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+}
+
+.roleCardBody {
+  flex: 1;
+  padding: 24px 30px 28px;
+  border-radius: var(--radius-card);
+  background: var(--color-white);
+}
+
+.permissionsList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.permissionItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--color-ink);
+  font-size: var(--text-lg);
+  letter-spacing: -0.03em;
+}
+
+.permissionCheck {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-pill);
+  color: var(--color-white);
+}
+
+.roleCardStudent .permissionCheck {
+  background: var(--color-blue);
+}
+
+.roleCardLandlord .permissionCheck {
+  background: var(--color-green);
+}
+
+.roleCardAdmin .permissionCheck {
+  background: var(--color-orange);
+}
+
+.roleCardDefault .permissionCheck {
+  background: var(--color-wine);
+}
+
+.emptyPermissions {
+  margin: 0;
+  color: var(--color-disabled-text);
+  font-size: var(--text-sm);
+}
+
+@media (max-width: 960px) {
+  .summaryGrid,
+  .rolesGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .panel {
+    width: calc(100% - var(--space-4));
+    margin: var(--space-4) auto var(--space-8);
+    border-radius: var(--radius-card);
+  }
+
+  .main {
+    gap: var(--space-8);
+    padding: var(--space-2) var(--space-4) var(--space-8);
+  }
+}
