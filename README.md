@@ -2,12 +2,21 @@
 
 Plataforma web para consultar propiedades y encontrar opciones de alojamiento cerca del campus universitario.
 
+## Enlaces del proyecto
+- Repositorio: https://github.com/Jero812/front-uhome
+- Aplicación desplegada: https://uhome-brown.vercel.app/
+- Backend: https://uhome-3e5i.onrender.com
+- Figma: https://www.figma.com/design/MtIOGwrs2Us1Nbd4Em2HZj/UHome---Jero?node-id=0-1
+- Jira: https://linamacaicedo.atlassian.net/jira/software/projects/UH4/summary
+
 ## Tecnologías
 - Next.js 16
 - React 19
 - TypeScript
-- Tailwind CSS
+- Tailwind CSS y CSS Modules
+- Zustand
 - Leaflet y React Leaflet
+- Playwright (pruebas E2E)
 
 ## Requisitos
 - Node.js
@@ -15,18 +24,19 @@ Plataforma web para consultar propiedades y encontrar opciones de alojamiento ce
 - Backend de UHome en ejecución o desplegado.
 
 ## Instalación
-Desde la carpeta frontend:
+Desde la carpeta del proyecto:
+```bash
 npm install
+```
 
 ## Variables de entorno
-Configura el archivo .env.local:
+Configura el archivo `.env.local` (no lo subas a GitHub):
 
-NEXT_PUBLIC_API_URL=http://localhost:3001
+| Variable | Uso | Ejemplo |
+| --- | --- | --- |
+| `NEXT_PUBLIC_API_URL` | URL base del backend consumido por `apiRequest` (`src/services/api.ts`) | Local: `http://localhost:3001` · Producción: `https://uhome-3e5i.onrender.com` |
 
-Para producción:
-NEXT_PUBLIC_API_URL=https://uhome-3e5i.onrender.com
-
-No subas .env.local a GitHub.
+Para las pruebas E2E se usa un archivo local `.env.e2e` (ignorado por Git), basado en `.env.e2e.example`.
 
 ## Ejecución local
 npm run dev
@@ -47,12 +57,40 @@ npm run build
 4. Despliega y verifica que se puedan consultar las propiedades.
 
 ## Estructura
-- src/app
-- src/components
-- src/hooks
-- src/services
-- src/styles
-- public
+- `src/app`: rutas y layouts de Next.js.
+- `src/components`: componentes de UI y vistas por módulo (`auth`, `layout`, `properties`, `profile`, `landlord`, `admin`, `ui`).
+- `src/hooks`: hooks personalizados (`useAsync`, `useFavorites`).
+- `src/lib`: utilidades de negocio (`propertyFilters.ts`, `roleRoutes.ts`).
+- `src/services`: clientes HTTP y manejo de sesión (`api.ts`, `auth.ts`, `session.ts`, `properties.ts`, `favorites.ts`, `studentProfile.ts`, `landlordProperties.ts`, `adminUsers.ts`, `adminCatalogs.ts`).
+- `src/stores`: stores globales de Zustand (`useSessionStore.ts`, `useNotificationStore.ts`).
+- `src/styles`: tokens y estilos base.
+- `e2e`: pruebas automatizadas con Playwright y sus helpers.
+- `public`: recursos estáticos.
+
+## Gestión del estado (Zustand)
+Zustand es la solución principal para manejar el estado global de la aplicación mediante dos stores en `src/stores`:
+
+- **`useSessionStore` (`src/stores/useSessionStore.ts`):** gestiona el estado de autenticación (`status`: `loading`, `authenticated` o `anonymous`), `token`, `user` y `role` (`student`, `landlord` o `admin`), junto con las acciones `hydrate`, `login` y `logout`. Se hidrata al abrir la aplicación mediante `SessionInitializer` (`src/components/auth/SessionInitializer.tsx`) y se mantiene sincronizado con `localStorage` a través de `onSessionChange` (`src/services/session.ts`), incluyendo cierres de sesión por respuestas `401` o cambios en otra pestaña.
+- **`useNotificationStore` (`src/stores/useNotificationStore.ts`):** administra la lista de notificaciones globales (`notifications`, con tipos `success`, `error` e `info` y un máximo de 3 visibles sin duplicar mensajes idénticos) mediante `show`, `dismiss` y el atajo `notify`. Las notificaciones se muestran desde `Notifications` (`src/components/ui/Notifications.tsx`).
+
+## Autenticación y autorización
+- **Inicio de sesión y sesión guardada:** `/login` autentica contra `POST /auth/login` (`src/services/auth.ts`) a través de `useSessionStore.login`. `saveSession` (`src/services/session.ts`) guarda `uhome_token` y `uhome_user` en `localStorage` (y el correo recordado cuando se marca *Recordarme*). El registro (`/register`) consume `POST /users` y la recuperación de contraseña (`/forgot-password` y `/reset-password`) usa `POST /auth/forgot-password` y `POST /auth/reset-password`.
+- **Uso del JWT en las peticiones:** `apiRequest` (`src/services/api.ts`) obtiene el token con `getToken()` y envía el encabezado `Authorization: Bearer <token>` en cada petición al backend. Si una petición responde `401`, limpia la sesión local y redirige a `/login`.
+- **Protección de rutas:** `ProtectedRoute` (`src/components/auth/ProtectedRoute.tsx`) protege los layouts privados. Redirige a `/login` si no hay sesión activa y redirige a la página inicial del rol (`getHomeForRole` en `src/lib/roleRoutes.ts`) si el usuario intenta acceder a una ruta no permitida para su rol. La validación definitiva de permisos la realiza el backend en cada endpoint.
+- **Acceso según rol:**
+
+| Rol | Inicio tras login | Rutas permitidas | Rutas restringidas |
+| --- | --- | --- | --- |
+| `student` | `/properties` | `/properties`, `/properties/[id]`, `/favorites`, `/profile` | `/landlord`, `/admin` |
+| `landlord` | `/landlord` | `/landlord`, `/landlord/new`, `/landlord/[id]/edit`, `/properties`, `/properties/[id]`, `/profile` | `/admin`, `/favorites` |
+| `admin` | `/admin` | `/admin`, `/properties`, `/properties/[id]`, `/favorites`, `/profile` | `/landlord` |
+
+## Validación de funcionalidades
+- **Landing y guía visual:** página principal (`/`) y catálogo de componentes (`/design-system`).
+- **Autenticación:** registro (`/register`), inicio de sesión (`/login`), cierre de sesión y recuperación de contraseña (`/forgot-password`, `/reset-password`).
+- **Módulo Student:** listado de propiedades con búsqueda, filtros y paginación (`/properties`), detalle de propiedad con mapa, analizador de ambiente y creación de reseñas (`/properties/[id]`), favoritos (`/favorites`) y perfil con preferencias de búsqueda (`/profile`).
+- **Módulo Landlord:** panel con métricas y propiedades propias (`/landlord`), publicación (`/landlord/new`), edición (`/landlord/[id]/edit`), cambio de disponibilidad y eliminación con confirmación inline.
+- **Módulo Admin:** panel administrativo (`/admin`) con resumen de usuarios por rol, búsqueda y filtro de usuarios, cambio de rol y activación/desactivación (sin afectar la cuenta propia), gestión CRUD de amenidades y tipos de vivienda, y vista de permisos por rol.
 
 ## Feed de propiedades (`/properties`)
 Ruta protegida (requiere sesión). Muestra las propiedades reales del backend en tarjetas con nombre, tipo, disponibilidad, dirección, calificación promedio de reseñas (si existen), descripción, amenidades, precio mensual y distancia al campus. Cada tarjeta lleva al detalle (`/properties/:id`) y tiene un botón para agregar o quitar favoritos.
@@ -101,5 +139,29 @@ En `src/components/ui`:
 
 En `src/components/properties`: `PropertyCard`, `PropertyGrid`, `PropertyFilters`, `FavoriteButton`, `PropertiesFeed` y `FavoritesView`.
 Hooks en `src/hooks`: `useFavorites` (favoritos del usuario) y `useAsync` (carga de datos con reintento).
+
+## Pruebas E2E (Playwright)
+Las pruebas end-to-end se ejecutan con un único comando:
+
+```bash
+npm run test:e2e
+```
+
+### Requisitos para ejecutar las pruebas
+1. Instalar Chromium una vez:
+   ```bash
+   npx playwright install chromium
+   ```
+2. Tener el backend de pruebas en ejecución (recomendado: backend local con base de datos de pruebas en `http://localhost:3001`).
+3. Copiar `.env.e2e.example` como `.env.e2e` (ignorado por Git) y completar `E2E_API_URL` y las cuentas de prueba dedicadas (`E2E_STUDENT_*`, `E2E_LANDLORD_*` y `E2E_ADMIN_*`). Si no se define `E2E_BASE_URL`, `playwright.config.ts` levanta Next.js automáticamente en `http://localhost:3000`.
+
+### Escenarios cubiertos
+- `e2e/auth.spec.ts`: mensaje de error con credenciales incorrectas, inicio y cierre de sesión, y registro de usuario temporal con limpieza posterior.
+- `e2e/route-protection.spec.ts`: redirección a `/login` para usuarios sin sesión y bloqueo de módulos ajenos para `student`, `landlord` y `admin`.
+- `e2e/student-favorites.spec.ts`: agregar una propiedad a favoritos desde `/properties`, verificarla en `/favorites` y quitarla.
+- `e2e/admin-catalogs.spec.ts`: crear, editar inline y eliminar una amenidad temporal desde `/admin`.
+- `e2e/landlord-properties.spec.ts`: publicar una propiedad temporal en `/landlord/new`, cambiar su disponibilidad y eliminarla desde `/landlord`.
+
+En la última ejecución verificada sobre la suite completa (`playwright-report` / `test-results/.last-run.json`), pasaron las 10 pruebas en los 5 archivos (0 fallos).
 
 > En desarrollo, el backend desplegado solo acepta CORS desde los orígenes que tiene configurados (por ejemplo `http://localhost:3000`). Si usas otro puerto, las peticiones fallarán.
