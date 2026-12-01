@@ -4,7 +4,7 @@ Plataforma web para consultar propiedades y encontrar opciones de alojamiento ce
 
 ## Enlaces del proyecto
 - Repositorio: https://github.com/Jero812/front-uhome
-- Aplicación desplegada: https://uhome-brown.vercel.app/
+- Aplicación desplegada: https://front-uhome-seven.vercel.app/
 - Backend: https://uhome-3e5i.onrender.com
 - Figma: https://www.figma.com/design/MtIOGwrs2Us1Nbd4Em2HZj/UHome---Jero?node-id=0-1
 - Jira: https://linamacaicedo.atlassian.net/jira/software/projects/UH4/summary
