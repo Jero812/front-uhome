@@ -9,6 +9,7 @@ interface PropertyMapProps {
   latitude: number | null;
   longitude: number | null;
   name: string;
+  className?: string;
 }
 
 const markerIcon = L.icon({
@@ -23,17 +24,30 @@ export default function PropertyMap({
   latitude,
   longitude,
   name,
+  className,
 }: PropertyMapProps) {
   if (latitude == null || longitude == null) {
     return (
-      <div className="flex h-72 items-center justify-center rounded-2xl bg-gray-100 p-6 text-center text-gray-500">
+      <div
+        className={
+          className
+            ? `flex items-center justify-center bg-gray-100 p-6 text-center text-gray-500 ${className}`
+            : "flex h-72 items-center justify-center rounded-2xl bg-gray-100 p-6 text-center text-gray-500"
+        }
+      >
         Esta propiedad todavía no tiene coordenadas registradas.
       </div>
     );
   }
 
   return (
-    <div className="h-72 overflow-hidden rounded-2xl border border-gray-200">
+    <div
+      className={
+        className
+          ? `overflow-hidden ${className}`
+          : "h-72 overflow-hidden rounded-2xl border border-gray-200"
+      }
+    >
       <MapContainer
         center={[latitude, longitude]}
         zoom={15}

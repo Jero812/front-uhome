@@ -1,4 +1,4 @@
-import { apiRequest } from "./api";
+import { ApiError, apiRequest, getErrorMessage } from "./api";
 
 export interface PropertyAmenity {
   id: number;
@@ -25,6 +25,7 @@ export interface Property {
   amenities: PropertyAmenity[];
   characteristics?: string[] | null;
   contractConditions?: string | null;
+  ownerId?: number | null;
 }
 
 /**
@@ -39,12 +40,19 @@ export interface PropertyReview {
   rating: number;
   comment: string;
   createdAt: string;
+  userId?: number;
   propertyId: number;
   user: {
     id: number;
     username: string;
     fullName: string;
   } | null;
+}
+
+export interface CreateReviewInput {
+  propertyId: number;
+  rating: number;
+  comment: string;
 }
 
 export interface VibeAnalysis {
@@ -76,7 +84,7 @@ async function request<T>(path: string): Promise<T> {
   const response = await apiRequest(path);
 
   if (!response.ok) {
-    throw new Error(`No se pudo cargar la información (${response.status}).`);
+    throw new ApiError(await getErrorMessage(response), response.status);
   }
 
   return (await response.json()) as T;
@@ -116,6 +124,24 @@ export function getPropertyReviews(
   return request<PropertyReview[]>(
     `/reviews?propertyId=${encodeURIComponent(String(propertyId))}`,
   );
+}
+
+export async function createPropertyReview(
+  input: CreateReviewInput,
+): Promise<PropertyReview> {
+  const response = await apiRequest("/reviews", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(input),
+  });
+
+  if (!response.ok) {
+    throw new ApiError(await getErrorMessage(response), response.status);
+  }
+
+  return (await response.json()) as PropertyReview;
 }
 
 /**
