@@ -20,6 +20,7 @@ import {
 import { useSessionStore } from "@/stores/useSessionStore";
 import { cx } from "@/utils/classNames";
 
+import { CatalogsSection } from "./CatalogsSection";
 import { UsersSection } from "./UsersSection";
 import styles from "./AdminDashboardView.module.css";
 
@@ -184,7 +185,7 @@ export function AdminDashboardView() {
           onUserStatusUpdated={handleUserStatusUpdated}
         />
 
-        {/* Integración posterior del módulo de catálogos: <CatalogsSection /> */}
+        <CatalogsSection />
 
         <section
           className={styles.rolesSection}
