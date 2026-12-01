@@ -5,13 +5,10 @@ export const DEFAULT_HOME = "/properties";
 
 /**
  * Página de inicio de cada rol después de iniciar sesión.
- *
- * La página /landlord todavía no existe. Cuando se cree, basta
- * con cambiar aquí su valor.
  */
 const ROLE_HOME: Record<RoleName, string> = {
   student: "/properties",
-  landlord: DEFAULT_HOME, // Previsto: "/landlord"
+  landlord: "/landlord",
   admin: "/admin",
 };
 
